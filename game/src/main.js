@@ -18,7 +18,7 @@ function fitCanvas() {
   const w = window.innerWidth;
   const h = window.innerHeight;
   renderer.resize(w, h);
-  game.resize(w);
+  game.resize(w, h);
 }
 fitCanvas();
 window.addEventListener('resize', fitCanvas);

@@ -350,7 +350,7 @@ export class Renderer {
     ctx.fillText('Catch falling power-ups  ·  Chain bricks for COMBO x8  ·  P pause  ·  M mute', w / 2, h * 0.3 + 178);
     ctx.fillStyle = PALETTE.amber;
     ctx.font = 'bold 16px monospace';
-    const blink = Math.sin(time * 0.006) > -0.2;
+    const blink = Math.sin(time * 0.006) > -0.7;
     if (blink) ctx.fillText('— CLICK OR PRESS SPACE TO PLAY —', w / 2, h * 0.3 + 226);
     ctx.fillStyle = PALETTE.hudDim;
     ctx.font = '12px monospace';

@@ -61,9 +61,17 @@ export class Game {
     this.field.width = w - this.field.left - this.field.right;
   }
 
-  resize(w) {
+  resize(w, h) {
     this._resize();
-    if (this.paddle) this.paddle.moveTo(this.paddle.x, this.field.left, w - this.field.right);
+    if (!this.paddle) return;
+    this.paddle.y = h - 46;
+    this.paddle.moveTo(this.paddle.x, this.field.left, w - this.field.right);
+    for (const b of this.balls) {
+      if (b.stuck) {
+        b.x = this.paddle.x;
+        b.y = this.paddle.top - b.r - 0.5;
+      }
+    }
   }
 
   _resetRun() {
