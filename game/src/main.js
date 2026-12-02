@@ -11,8 +11,11 @@ import { PowerUp } from './entities.js';
 const canvas = document.getElementById('game');
 const status = document.getElementById('status');
 const input = new Input(canvas);
-const game = new Game(canvas, input);
 const renderer = new Renderer(canvas);
+// Size the canvas before the game is built, so the first wave is laid out
+// at the real viewport size instead of the canvas default 300x150.
+renderer.resize(window.innerWidth, window.innerHeight);
+const game = new Game(canvas, input);
 
 function fitCanvas() {
   const w = window.innerWidth;
@@ -20,7 +23,6 @@ function fitCanvas() {
   renderer.resize(w, h);
   game.resize(w, h);
 }
-fitCanvas();
 window.addEventListener('resize', fitCanvas);
 
 let last = performance.now();
@@ -50,11 +52,11 @@ function stageScene(scene) {
     game.score = 1250;
     game.wave = 3;
     game.bricksBroken = 47;
-    game._endRun(false);
+    game.stageEnd(false);
   } else if (scene === 'win') {
     game.score = 8450;
     game.bricksBroken = 312;
-    game._endRun(true);
+    game.stageEnd(true);
   }
 }
 
@@ -85,7 +87,7 @@ window.__nova = {
     if (stuck) stuck.launch();
   },
   movePaddle(x) {
-    game.paddle.moveTo(x, game.field.left, canvas.width - game.field.right);
+    game.paddle.moveTo(x, game.field.left, game.viewW - game.field.right);
   },
   setLives(n) {
     game.lives = n;
@@ -103,7 +105,7 @@ window.__nova = {
     game.score += done * 50;
   },
   dropPowerUp(kind) {
-    game.powerUps.push(new PowerUp(canvas.width / 2, 200, kind));
+    game.powerUps.push(new PowerUp(game.viewW / 2, 200, kind));
   },
 };
 

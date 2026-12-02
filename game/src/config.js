@@ -5,6 +5,7 @@
 
 export const GAME = {
   livesStart: 3,
+  maxBalls: 6,
   wavesTotal: 8,
   comboWindowMs: 2500,
   comboMax: 8,

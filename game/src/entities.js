@@ -79,6 +79,14 @@ export class Ball {
     this.vy = (this.vy / len) * this.effectiveSpeed();
   }
 
+  /** After slow time ends the ball keeps its reduced speed until something
+   *  re-scales it; pull it back to full speed as soon as slow has expired. */
+  refreshSpeed() {
+    if (!this.slow && Math.hypot(this.vx, this.vy) < this.speed * 0.999) {
+      this.setSpeed(this.speed);
+    }
+  }
+
   step(dt) {
     if (this.stuck) return;
     this.trail.push({ x: this.x, y: this.y });

@@ -8,6 +8,9 @@ export class Renderer {
   constructor(canvas) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
+    this.dpr = 1;
+    this.viewW = 0;
+    this.viewH = 0;
     this.stars = [];
     for (let i = 0; i < 90; i++) {
       this.stars.push({ x: Math.random(), y: Math.random(), r: 0.5 + Math.random() * 1.6, tw: Math.random() * Math.PI * 2 });
@@ -20,13 +23,22 @@ export class Renderer {
   }
 
   resize(w, h) {
-    this.canvas.width = w;
-    this.canvas.height = h;
+    // Backing store at the device pixel ratio so the game stays crisp on
+    // high-density screens; all drawing still uses logical (CSS) pixels.
+    this.dpr = window.devicePixelRatio || 1;
+    this.viewW = w;
+    this.viewH = h;
+    this.canvas.width = Math.round(w * this.dpr);
+    this.canvas.height = Math.round(h * this.dpr);
+    this.canvas.style.width = `${w}px`;
+    this.canvas.style.height = `${h}px`;
+    this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
   }
 
   draw(game, time) {
     const { ctx } = this;
-    const { width: w, height: h } = this.canvas;
+    const w = this.viewW || this.canvas.width;
+    const h = this.viewH || this.canvas.height;
     ctx.save();
     if (this.shake > 0.3) {
       ctx.translate((Math.random() - 0.5) * this.shake, (Math.random() - 0.5) * this.shake);
@@ -81,7 +93,9 @@ export class Renderer {
     const { ctx } = this;
     for (const b of game.bricks) {
       if (!b.alive) continue;
-      const crack = b.maxHits > 1 ? 1 - b.hitsLeft / b.maxHits : 0;
+      // Core bricks are unbreakable with infinite hits; dividing Infinity by
+      // Infinity is NaN, so they skip the crack calculation entirely.
+      const crack = b.breakable && b.maxHits > 1 ? 1 - b.hitsLeft / b.maxHits : 0;
       ctx.save();
       ctx.globalAlpha = b.type === 'core' ? 0.95 : 1;
       this._glow(b.color, b.flash > 0 ? 18 : 8);
@@ -263,7 +277,9 @@ export class Renderer {
     ctx.font = 'bold 13px monospace';
     ctx.fillStyle = PALETTE.hudDim;
     ctx.fillText('LIVES', 16, top - 14);
-    for (let i = 0; i < game.livesMax; i++) {
+    // Extra lives can push lives above livesMax; draw every life the player has.
+    const hearts = Math.max(game.livesMax, game.lives);
+    for (let i = 0; i < hearts; i++) {
       const x = 24 + i * 24;
       ctx.fillStyle = i < game.lives ? PALETTE.danger : 'rgba(255,77,94,0.18)';
       drawHeart(ctx, x, top + 6, 8);
